@@ -2425,3 +2425,18 @@ index a69b65180..2cd5bd39d 100644
      LIBS := $(LIBFONTMANAGER_LIBS), \
      LIBS_unix := $(LIBM), \
      LIBS_macosx := \
+diff --git a/make/modules/jdk.compiler/Gendata.gmk b/make/modules/jdk.compiler/Gendata.gmk
+index 57487c7c8..45fa7ae22 100644
+--- a/make/modules/jdk.compiler/Gendata.gmk
++++ b/make/modules/jdk.compiler/Gendata.gmk
+@@ -61,8 +61,8 @@ COMPILECREATESYMBOLS_ADD_EXPORTS := \
+ 
+ # TODO: Unify with jdk.javadoc-gendata. Should only compile this once and share.
+ $(eval $(call SetupJavaCompilation, COMPILE_CREATE_SYMBOLS, \
+-    TARGET_RELEASE := $(TARGET_RELEASE_NEWJDK), \
+-    COMPILER := buildjdk, \
++    TARGET_RELEASE := $(TARGET_RELEASE_BOOTJDK), \
++    COMPILER := bootjdk, \
+     SRC := $(TOPDIR)/make/langtools/src/classes, \
+     INCLUDES := build/tools/symbolgenerator com/sun/tools/classfile, \
+     BIN := $(BUILDTOOLS_OUTPUTDIR)/create_symbols_javac, \
