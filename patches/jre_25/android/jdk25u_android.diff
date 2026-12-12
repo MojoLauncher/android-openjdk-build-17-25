@@ -165,9 +165,9 @@ diff --git a/make/modules/java.base/lib/CoreLibraries.gmk b/make/modules/java.ba
 index 316103be4..0c5f30d3a 100644
 --- a/make/modules/java.base/lib/CoreLibraries.gmk
 +++ b/make/modules/java.base/lib/CoreLibraries.gmk
-@@ -28,6 +28,19 @@ ifeq ($(INCLUDE), true)
- 
- ################################################################################
+@@ -23,6 +23,20 @@
+ # questions.
+ #
  
 +################################################################################
 +## Build libtinyiconv
@@ -181,6 +181,7 @@ index 316103be4..0c5f30d3a 100644
 +))
 +
 +TARGETS += $(BUILD_LIBTINYICONV)
++
 +
  ################################################################################
  ## Build libverify
@@ -211,28 +212,28 @@ diff --git a/make/modules/java.instrument/Lib.gmk b/make/modules/java.instrument
 index 609814c86..472780111 100644
 --- a/make/modules/java.instrument/Lib.gmk
 +++ b/make/modules/java.instrument/Lib.gmk
-@@ -40,7 +40,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBINSTRUMENT, \
+@@ -36,7 +36,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBINSTRUMENT, \
+     CFLAGS_windows := -Dstrcasecmp=stricmp, \
      CFLAGS_debug := -DJPLIS_LOGGING, \
      CFLAGS_release := -DNO_JPLIS_LOGGING, \
-     LDFLAGS := $(ICONV_LDFLAGS), \
 -    JDK_LIBS := java.base:libjava java.base:libjli java.base:libjvm, \
 +    JDK_LIBS := java.base:libjava java.base:libjli java.base:libjvm java.base:libtinyiconv, \
-     LIBS := $(ICONV_LIBS), \
      LIBS_unix := $(LIBZ_LIBS), \
      LIBS_linux := $(LIBDL), \
+     LIBS_aix := $(LIBDL) -liconv, \
 diff --git a/make/modules/jdk.jdwp.agent/Lib.gmk b/make/modules/jdk.jdwp.agent/Lib.gmk
 index 6ae053d4b..fc2ca4f65 100644
 --- a/make/modules/jdk.jdwp.agent/Lib.gmk
 +++ b/make/modules/jdk.jdwp.agent/Lib.gmk
-@@ -74,7 +74,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBJDWP, \
+@@ -70,7 +70,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBJDWP, \
          include \
          libjdwp/export \
          java.base:libjava, \
 -    JDK_LIBS := java.base:libjvm, \
 +    JDK_LIBS := java.base:libjvm java.base:libtinyiconv, \
-     LIBS := $(ICONV_LIBS), \
      LIBS_linux := $(LIBDL), \
- ))
+     LIBS_macosx := -liconv, \
+     LIBS_aix := -liconv, \
 diff --git a/src/hotspot/cpu/arm/c1_globals_arm.hpp b/src/hotspot/cpu/arm/c1_globals_arm.hpp
 index d22d39d63..3e0d9a1cd 100644
 --- a/src/hotspot/cpu/arm/c1_globals_arm.hpp
@@ -2397,14 +2398,12 @@ diff --git a/make/modules/jdk.hotspot.agent/Lib.gmk b/make/modules/jdk.hotspot.a
 index ed8de631d..858ad08d7 100644
 --- a/make/modules/jdk.hotspot.agent/Lib.gmk
 +++ b/make/modules/jdk.hotspot.agent/Lib.gmk
-@@ -80,6 +80,6 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBSAPROC, \
+@@ -78,4 +78,4 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBSAPROC, \
      LIBS_windows := dbgeng.lib, \
  ))
  
 -TARGETS += $(BUILD_LIBSAPROC)
 +# TARGETS += $(BUILD_LIBSAPROC)
- 
- ################################################################################
 diff --git a/make/modules/java.desktop/lib/ClientLibraries.gmk b/make/modules/java.desktop/lib/ClientLibraries.gmk
 index a69b65180..2cd5bd39d 100644
 --- a/make/modules/java.desktop/lib/ClientLibraries.gmk
@@ -2418,12 +2417,11 @@ index a69b65180..2cd5bd39d 100644
  endif
  
  ################################################################################
-@@ -410,7 +410,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBFONTMANAGER, \
+@@ -403,6 +403,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBFONTMANAGER, \
      LDFLAGS_aix := -Wl$(COMMA)-berok, \
      JDK_LIBS := libawt java.base:libjava $(LIBFONTMANAGER_JDK_LIBS), \
      JDK_LIBS_macosx := libawt_lwawt, \
--    JDK_LIBS_unix := java.base:libjvm, \
-+    JDK_LIBS_unix := libawt_headless java.base:libjvm, \
++    JDK_LIBS_unix := libawt_headless java.base:libjvm,
      LIBS := $(LIBFONTMANAGER_LIBS), \
      LIBS_unix := $(LIBM), \
      LIBS_macosx := \
