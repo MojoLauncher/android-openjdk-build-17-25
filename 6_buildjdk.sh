@@ -123,6 +123,7 @@ bash ./configure \
     --with-extra-ldflags="$LDFLAGS" \
     --disable-precompiled-headers \
     --disable-warnings-as-errors \
+    --enable-deprecated-ports=yes \
     --enable-option-checking=fatal \
     --enable-headless-only=yes \
     --with-build-jdk=$JAVA_HOME \
