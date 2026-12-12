@@ -24,7 +24,7 @@ jobs:
       - name: set up JDK 1.${{ matrix.version }}
         uses: actions/setup-java@v4
         with:
-          java-version: ${{ matrix.version }}
+          java-version: 24
           distribution: temurin
 
       - name: Install build dependencies
