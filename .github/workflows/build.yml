@@ -11,8 +11,8 @@ jobs:
   build_android:
     strategy:
       matrix:
-        arch: ["aarch32", "aarch64", "x86_64", "x86"]
-        version: [17, 21,  25]
+        arch: ["x86"]
+        version: [25]
       fail-fast: false
 
     name: "Build Java ${{ matrix.version }} for Android ${{matrix.arch}}"
@@ -56,54 +56,3 @@ jobs:
           name: "jre${{ matrix.version }}-debuginfo-${{matrix.arch}}"
           path: dizout
 
-  pojav:
-    needs: build_android
-    runs-on: ubuntu-22.04
-    strategy:
-      matrix:
-        version: [17, 21, 25]
-      fail-fast: false
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        
-      - name: Install zip
-        run: sudo apt -y install zip
-
-      - name: Get jre${{ matrix.version }}-aarch32
-        uses: actions/download-artifact@v4
-        with:
-          name: jre${{ matrix.version }}-aarch32
-          path: pojav
-
-      - name: Get jre${{ matrix.version }}-aarch64
-        uses: actions/download-artifact@v4
-        with:
-          name: jre${{ matrix.version }}-aarch64
-          path: pojav
-
-      - name: Get jre${{ matrix.version }}-x86
-        uses: actions/download-artifact@v4
-        if: ${{ matrix.version < 25 }}
-        with:
-          name: jre${{ matrix.version }}-x86
-          path: pojav
-
-      - name: Get jre${{ matrix.version }}-x86_64
-        uses: actions/download-artifact@v4
-        with:
-          name: jre${{ matrix.version }}-x86_64
-          path: pojav
-
-      - name: Repack JRE
-        run: |
-          export TARGET_VERSION=${{ matrix.version }} && bash "9_repackjre.sh" $GITHUB_WORKSPACE/pojav $GITHUB_WORKSPACE/pojav/jre${{ matrix.version }}-pojav
-          zip -j -r $GITHUB_WORKSPACE/jre${{ matrix.version }}-pojav.zip $GITHUB_WORKSPACE/pojav/jre${{ matrix.version }}-pojav/
-
-      - name: Update release
-        uses: svenstaro/upload-release-action@2.11.2
-        if: github.repository_owner == 'MojoLauncher' && github.ref_name == 'buildjre17-25'
-        with:
-          file: ./jre${{ matrix.version }}-pojav.zip
-          overwrite: true
-          tag: rolling

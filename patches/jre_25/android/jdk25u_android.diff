@@ -44,12 +44,13 @@ diff --git a/make/autoconf/libraries.m4 b/make/autoconf/libraries.m4
 index 8dc3d55ed..948bf27f3 100644
 --- a/make/autoconf/libraries.m4
 +++ b/make/autoconf/libraries.m4
-@@ -44,6 +44,7 @@ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
+@@ -42,7 +42,7 @@ m4_include([lib-tests.m4])
+ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
+ [
    # Check if X11 is needed
-   if test "x$OPENJDK_TARGET_OS" = xwindows ||
-      test "x$OPENJDK_TARGET_OS" = xmacosx ||
-+     test "x$OPENJDK_TARGET_OS" = xandroid ||
-      test "x$ENABLE_HEADLESS_ONLY" = xtrue; then
+-  if test "x$OPENJDK_TARGET_OS" = xwindows || test "x$OPENJDK_TARGET_OS" = xmacosx; then
++  if test "x$OPENJDK_TARGET_OS" = xwindows || test "x$OPENJDK_TARGET_OS" = xmacosx || test "x$OPENJDK_TARGET_OS" = xandroid; then
+     # No X11 support on windows or macosx
      NEEDS_LIB_X11=false
    else
 @@ -52,8 +52,8 @@ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
@@ -275,10 +276,10 @@ diff --git a/src/hotspot/os/linux/os_linux.cpp b/src/hotspot/os/linux/os_linux.c
 index 49125ae89..e8b94d131 100644
 --- a/src/hotspot/os/linux/os_linux.cpp
 +++ b/src/hotspot/os/linux/os_linux.cpp
-@@ -137,7 +137,7 @@
- 
- #define MAX_PATH    (2 * K)
- 
+@@ -144,7 +144,7 @@
+ // for timer info max values which include all bits
+ #define ALL_64_BITS CONST64(0xFFFFFFFFFFFFFFFF)
+
 -#ifdef MUSL_LIBC
 +#if defined(MUSL_LIBC) || defined(__ANDROID__)
  // dlvsym is not a part of POSIX
@@ -293,20 +294,6 @@ index 49125ae89..e8b94d131 100644
  // utility functions
  
  julong os::Linux::available_memory_in_container() {
-@@ -479,10 +481,12 @@ bool os::Linux::get_tick_information(CPUPerfTicks* pticks, int which_logical_cpu
- 
- #ifndef SYS_gettid
- // i386: 224, amd64: 186
--  #if defined(__i386__)
-+  #if defined(__i386__) || defined(__arm__)
-     #define SYS_gettid 224
-   #elif defined(__amd64__)
-     #define SYS_gettid 186
-+  #elif defined(__arm64__) || defined(__aarch64__)
-+    #define SYS_gettid 178
-   #else
-     #error "Define SYS_gettid for this architecture"
-   #endif
 @@ -668,6 +672,7 @@ void os::init_system_properties_values() {
  // detecting pthread library
  
@@ -881,26 +868,6 @@ index c6e012ecf..d4f956756 100644
 +  }
  
  #endif // OS_CPU_LINUX_AARCH64_JAVATHREAD_LINUX_AARCH64_HPP
-diff --git a/src/hotspot/os_cpu/linux_aarch64/threadLS_linux_aarch64.S b/src/hotspot/os_cpu/linux_aarch64/threadLS_linux_aarch64.S
-index 451c13773..deab716bd 100644
---- a/src/hotspot/os_cpu/linux_aarch64/threadLS_linux_aarch64.S
-+++ b/src/hotspot/os_cpu/linux_aarch64/threadLS_linux_aarch64.S
-@@ -22,6 +22,7 @@
- 
- #include "defs.S.inc"
- 
-+#ifndef __ANDROID__
-         // JavaThread::aarch64_get_thread_helper()
-         //
-         // Return the current thread pointer in x0.
-@@ -44,6 +45,7 @@ DECLARE_FUNC(_ZN10JavaThread25aarch64_get_thread_helperEv):
-         ret
- 
-         .size _ZN10JavaThread25aarch64_get_thread_helperEv, .-_ZN10JavaThread25aarch64_get_thread_helperEv
-+#endif
- 
- /* Emit .note.gnu.property section in case of PAC or BTI being enabled.
-  * For more details see "ELF for the Arm(R) 64-bit Architecture (AArch64)".
 diff --git a/src/hotspot/os_cpu/linux_arm/linux_arm_32.S b/src/hotspot/os_cpu/linux_arm/linux_arm_32.S
 index a866858da..db3a44c71 100644
 --- a/src/hotspot/os_cpu/linux_arm/linux_arm_32.S
